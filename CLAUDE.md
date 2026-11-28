@@ -39,7 +39,11 @@ Run a single unit test file: `npx vitest --run src/js/utils.test.ts`
 
 **Traffic tracking:** [src/js/tracker.ts](src/js/tracker.ts) sends cookieless pageview/leave beacons, called from `navTo`/`navFromUrl` in route-store. It uses bare `sendBeacon`/`fetch` (never `getFetchClient`) as a `text/plain` body, so there's no token, no CORS preflight and no 401 logout. It sends nothing for admins or when `navigator.webdriver` is set (Puppeteer). It must import only `user-store`, never `route-store` (import cycle). Reports are in [src/js/db-traffic-ops.ts](src/js/db-traffic-ops.ts). The backend contract is [docs/traffic-backend.md](docs/traffic-backend.md); keep it in sync with [src/types/traffic.d.ts](src/types/traffic.d.ts).
 
-**Keywords:** `mapKeywordsAll` builds `keywordsAll` from a picture's keywords, file name and title — all lowercased with empties removed. `getKeywordsList` gives the sorted unique list used for autocomplete in `CurationMenu`. Keyword matching is exact against lowercase, so lowercase user input before filtering.
+**User settings:** [src/stores/user-settings-store.svelte.ts](src/stores/user-settings-store.svelte.ts) persists per-browser preferences (`userSettings`, currently `isNewestFirst`) in `localStorage` via `localStore`; change them with `setIsNewestFirst`.
+
+**Styling:** Global SCSS lives in [src/styles/](src/styles/), loaded from `main.ts` via `global.scss`. Colors are CSS custom properties (`--main-color`, `--color-error`, …) declared once in `_colors.scss` under `:root` — use `var(--…)`, not Sass color variables. Derived shades use relative color syntax (`hsl(from var(--x) h s calc(l + 25))`). The `*-text` variants are darkened for contrast (≥ 4.5:1); use the base colors for borders and fills. Sass-only values (the `$bp-small` breakpoint, since media queries can't use `var()`) are in `_custom-variables.scss`; components load it with `@use "../styles/custom-variables" as c`. Shared button styles are in `_buttons.scss`.
+
+**Keywords:** (in [src/js/keyword-ops.ts](src/js/keyword-ops.ts)) `mapKeywordsAll` builds `keywordsAll` from a picture's keywords, file name and title — all lowercased with empties removed. `getKeywordsList` gives the sorted unique list used for autocomplete in `CurationMenu`. Keyword matching is exact against lowercase, so lowercase user input before filtering.
 
 **Pages** ([src/pages/](src/pages/)):
 - `Curation` — public carousel with keyword filter/autocomplete, sort toggle and modal zoom.
@@ -57,6 +61,7 @@ Run a single unit test file: `npx vitest --run src/js/utils.test.ts`
 ## Gotchas
 
 - **Vite config:** only `vite.config.ts` should exist. Vite loads `vite.config.js` before `.ts`, so a stray emitted `.js` would silently override it for dev/build. `tsconfig.node.json` sends its declaration output to `node_modules/.tmp/` for this reason.
+- **Vitest pool:** `vite.config.ts` sets `pool: 'vmThreads'`; the default pool fails every suite ("Vitest failed to find the current suite") with vitest 5.1 on Node 24. Don't remove it without re-checking.
 - **Svelte 5 touch events:** `ontouchstart`/`ontouchmove` handlers are passive, so `preventDefault()` is ignored — use CSS `touch-action` instead.
 - **Build:** `bust.js` patches `dist/index.html` after `vite build`: it sets `baseURL` to production, `appIsProduction = true`, and `appVersionKey` to a timestamp. Running `vite build` alone leaves a dev-configured `dist/`. Do not manually edit `dist/index.html`. `bust.js` uses Windows paths.
 

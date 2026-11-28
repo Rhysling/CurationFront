@@ -1,4 +1,3 @@
-
 a.button,
 button {
 	display: inline-grid;
@@ -48,7 +47,7 @@ button {
 
 	&.secondary {
 		color: #fff;
-		background-color: var(--main-darker);
+		background-color: var(--main-lighter);
 		border: 1px solid hsl(from var(--dark-color) h s calc(l + 25));
 
 		&:hover {
